@@ -1,0 +1,173 @@
+@model List<SafetyOrbit.Web.Models.PvCaseEntry.CaseSuspectProductDetailViewModel>
+
+@{
+    ViewData["Title"] = "Suspect Product Details";
+
+    var caseId = (long)ViewBag.PvCaseId;
+    var caseNo = Convert.ToString(ViewBag.CaseNo);
+    var isReadOnly = Convert.ToBoolean(ViewBag.IsReadOnly ?? false);
+
+    ViewBag.ActiveTab = "SuspectProduct";
+}
+
+<div class="container-fluid mt-3">
+    @await Html.PartialAsync("_CaseEntryTabs")
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4>Suspect Product Details</h4>
+            <p class="text-muted mb-0">
+                Case No: <strong>@caseNo</strong>
+            </p>
+        </div>
+
+        @if (!isReadOnly)
+        {
+            <a asp-controller="PvCaseEntry"
+               asp-action="CreateSuspectProduct"
+               asp-route-caseId="@caseId"
+               class="btn btn-primary">
+                + Add Suspect Product
+            </a>
+        }
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-light">
+            <strong>Product List</strong>
+        </div>
+
+        <div class="card-body table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:60px;">#</th>
+                        <th>Product Name</th>
+                        <th>Batch No.</th>
+                        <th>Dose</th>
+                        <th>Route</th>
+                        <th>Frequency</th>
+                        <th>Start Date</th>
+                        <th>Stop Date</th>
+                        <th>Action Taken</th>
+                        <th>Causality</th>
+                        <th>Status</th>
+                        <th style="width:210px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        var index = 1;
+
+                        foreach (var item in Model)
+                        {
+                            var doseText = $"{item.Dose} {item.DoseUnit}".Trim();
+
+                            <tr>
+                                <td>@index</td>
+                                <td>
+                                    <strong>@item.ProductName</strong>
+                                    @if (!string.IsNullOrWhiteSpace(item.GenericName))
+                                    {
+                                        <div class="text-muted small">@item.GenericName</div>
+                                    }
+                                </td>
+                                <td>@(item.BatchNo ?? "-")</td>
+                                <td>@(string.IsNullOrWhiteSpace(doseText) ? "-" : doseText)</td>
+                                <td>@(item.Route ?? "-")</td>
+                                <td>@(item.Frequency ?? "-")</td>
+                                <td>@(item.TherapyStartDate.HasValue ? item.TherapyStartDate.Value.ToString("dd-MMM-yyyy") : "-")</td>
+                                <td>@(item.TherapyStopDate.HasValue ? item.TherapyStopDate.Value.ToString("dd-MMM-yyyy") : "-")</td>
+                                <td>@(item.ActionTaken ?? "-")</td>
+                                <td>@(item.Causality ?? "-")</td>
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Inactive</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <a asp-controller="PvCaseEntry"
+                                           asp-action="EditSuspectProduct"
+                                           asp-route-id="@item.Id"
+                                           asp-route-viewOnly="true"
+                                           class="btn btn-sm btn-outline-secondary">
+                                            View
+                                        </a>
+
+                                        @if (!isReadOnly)
+                                        {
+                                            <a asp-controller="PvCaseEntry"
+                                               asp-action="EditSuspectProduct"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-primary">
+                                                Edit
+                                            </a>
+
+                                            <form asp-controller="PvCaseEntry"
+                                                  asp-action="DeleteSuspectProduct"
+                                                  asp-route-id="@item.Id"
+                                                  method="post"
+                                                  class="d-inline delete-reason-form"
+                                                  data-item-name="@item.ProductName">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="deleteReason" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+
+                            index++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="12" class="text-center text-muted">
+                                No suspect product records found.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.delete-reason-form').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                const itemName = form.dataset.itemName || 'this suspect product';
+                const reason = window.prompt(`Please enter delete reason for ${itemName}:`);
+
+                if (!reason || !reason.trim()) {
+                    event.preventDefault();
+                    return;
+                }
+
+                form.querySelector('input[name="deleteReason"]').value = reason.trim();
+            });
+        });
+    </script>
+}

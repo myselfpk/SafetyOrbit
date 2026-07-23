@@ -1,0 +1,220 @@
+@model List<SafetyOrbit.Web.Models.PvCase.PvCaseListItemViewModel>
+@using SafetyOrbit.Domain.Enums
+
+@{
+    ViewData["Title"] = "PV Case List";
+}
+
+<style>
+    .pv-case-list-page {
+        font-size: 0.875rem;
+    }
+
+    .pv-case-list-header {
+        margin-bottom: 0.75rem;
+    }
+
+    .pv-case-list-table {
+        table-layout: fixed;
+        margin-bottom: 0;
+        font-size: 0.8125rem;
+    }
+
+    .pv-case-list-table th,
+    .pv-case-list-table td {
+        padding: 0.35rem 0.45rem;
+        vertical-align: middle;
+    }
+
+    .pv-case-list-table th {
+        white-space: nowrap;
+    }
+
+    .pv-case-list-table .text-clip {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .pv-case-list-table .meta-line {
+        color: #6c757d;
+        font-size: 0.75rem;
+    }
+
+    .pv-case-list-table .badge {
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+
+    .pv-case-list-actions .btn {
+        padding: 0.18rem 0.45rem;
+        font-size: 0.75rem;
+    }
+
+    .pv-case-list-actions .dropdown-menu {
+        font-size: 0.8125rem;
+    }
+</style>
+
+<div class="container-fluid mt-2 pv-case-list-page">
+    <div class="d-flex justify-content-between align-items-center pv-case-list-header">
+        <div>
+            <h4 class="mb-0">PV Case List</h4>
+            <span class="text-muted">
+                View and manage pharmacovigilance case intake records.
+            </span>
+        </div>
+
+        <a asp-controller="PvCase"
+           asp-action="Create"
+           class="btn btn-primary btn-sm">
+            + New Case
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success py-2">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger py-2">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center">
+            <strong>Cases</strong>
+            <span class="text-muted small">@Model.Count case(s)</span>
+        </div>
+
+        <div class="card-body p-0">
+            <table class="table table-bordered table-striped align-middle pv-case-list-table">
+                <colgroup>
+                    <col style="width:4%;" />
+                    <col style="width:15%;" />
+                    <col style="width:14%;" />
+                    <col style="width:19%;" />
+                    <col style="width:19%;" />
+                    <col style="width:20%;" />
+                    <col style="width:9%;" />
+                </colgroup>
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Case</th>
+                        <th>Dates</th>
+                        <th>Reporter / Patient</th>
+                        <th>Product / Event</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        var index = 1;
+
+                        foreach (var item in Model)
+                        {
+                            var isOverdue = item.DueDate.HasValue &&
+                                            item.DueDate.Value.Date < DateTime.UtcNow.Date &&
+                                            item.Status != PvCaseStatus.CaseClosed;
+
+                            <tr>
+                                <td>@index</td>
+
+                                <td>
+                                    <strong class="text-clip" title="@item.CaseNo">@item.CaseNo</strong>
+                                    <span class="text-clip meta-line" title="@item.CaseSource">@item.CaseSource</span>
+                                </td>
+
+                                <td>
+                                    <span class="text-clip">R: @item.ReceiptDate.ToString("dd-MMM-yyyy")</span>
+                                    @if (item.DueDate.HasValue)
+                                    {
+                                        if (isOverdue)
+                                        {
+                                            <span class="badge bg-danger">D: @item.DueDate.Value.ToString("dd-MMM-yyyy")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-clip meta-line">D: @item.DueDate.Value.ToString("dd-MMM-yyyy")</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-clip meta-line">D: -</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <span class="text-clip" title="@item.InitialReporterName">R: @(string.IsNullOrWhiteSpace(item.InitialReporterName) ? "-" : item.InitialReporterName)</span>
+                                    <span class="text-clip meta-line" title="@item.InitialPatientIdentifier">P: @(string.IsNullOrWhiteSpace(item.InitialPatientIdentifier) ? "-" : item.InitialPatientIdentifier)</span>
+                                </td>
+
+                                <td>
+                                    <span class="text-clip" title="@item.InitialProductName">Product: @(string.IsNullOrWhiteSpace(item.InitialProductName) ? "-" : item.InitialProductName)</span>
+                                    <span class="text-clip meta-line" title="@item.InitialEventTerm">Event: @(string.IsNullOrWhiteSpace(item.InitialEventTerm) ? "-" : item.InitialEventTerm)</span>
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-info text-dark">@item.Status.ToDisplayName()</span>
+
+                                    @if (item.IsValidCase)
+                                    {
+                                        <span class="badge bg-success">Valid</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Invalid</span>
+                                    }
+
+                                    @if (item.IsSerious)
+                                    {
+                                        <span class="badge bg-danger">Serious</span>
+                                    }
+                                </td>
+
+                                <td class="pv-case-list-actions">
+                                    <partial name="_PvCaseActionDropdown"
+                                             model="new SafetyOrbit.Web.Models.Shared.PvCaseActionButtonsViewModel
+                                             {
+                                                 PvCaseId = item.Id,
+                                                 ShowView = true,
+                                                 ShowEdit = true,
+                                                 ShowEntry = true,
+                                                 ShowNarrative = true,
+                                                 ShowChecklist = true,
+                                                 ShowHistory = true,
+                                                 ShowDuplicate = true,
+                                                 ShowFollowUp = true,
+                                                 ShowSubmission = true,
+                                                 ShowAssign = true,
+                                                 ShowClosure = true
+                                             }" />
+                                </td>
+                            </tr>
+
+                            index++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-3">
+                                No PV case records found.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

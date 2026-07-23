@@ -1,0 +1,153 @@
+@model SafetyOrbit.Web.Models.Shared.PvCaseActionButtonsViewModel
+@using SafetyOrbit.Domain.Identity
+
+@{
+    var canManagePvCase = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.PvAssociate);
+    var canRunDuplicateCheck = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.PvAssociate) || User.IsInRole(AppRoles.PvManager);
+    var canManageSubmission = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.PvManager) || User.IsInRole(AppRoles.MedicalReviewer);
+    var canAssignCase = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.PvManager);
+    var canCloseCase = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.PvManager) || User.IsInRole(AppRoles.MedicalReviewer);
+}
+
+<div class="dropdown pv-case-action-dropdown">
+    <button class="btn btn-sm btn-outline-primary dropdown-toggle"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false">
+        Actions
+    </button>
+
+    <ul class="dropdown-menu dropdown-menu-end">
+        @if (Model.ShowView && canManagePvCase)
+        {
+            <li>
+                <a class="dropdown-item"
+                   asp-controller="PvCase"
+                   asp-action="Details"
+                   asp-route-id="@Model.PvCaseId">
+                    View
+                </a>
+            </li>
+        }
+
+        @if (Model.ShowEdit && canManagePvCase)
+        {
+            <li>
+                <a class="dropdown-item"
+                   asp-controller="PvCase"
+                   asp-action="Edit"
+                   asp-route-id="@Model.PvCaseId">
+                    Edit
+                </a>
+            </li>
+        }
+
+        @if (Model.ShowEntry)
+        {
+            <li>
+                <a class="dropdown-item"
+                   asp-controller="PvCaseEntry"
+                   asp-action="Patient"
+                   asp-route-caseId="@Model.PvCaseId">
+                    Entry
+                </a>
+            </li>
+        }
+
+        @if (Model.ShowNarrative)
+        {
+            <li>
+                <a class="dropdown-item"
+                   asp-controller="PvCaseEntry"
+                   asp-action="Narrative"
+                   asp-route-caseId="@Model.PvCaseId">
+                    Narrative
+                </a>
+            </li>
+        }
+
+        @if (Model.ShowChecklist)
+        {
+            <li>
+                <a class="dropdown-item"
+                   asp-controller="CaseWorkflow"
+                   asp-action="Checklist"
+                   asp-route-caseId="@Model.PvCaseId">
+                    Checklist
+                </a>
+            </li>
+        }
+
+        @if (Model.ShowHistory)
+        {
+            <li>
+                <a class="dropdown-item"
+                   asp-controller="CaseHistory"
+                   asp-action="Index"
+                   asp-route-caseId="@Model.PvCaseId">
+                    History
+                </a>
+            </li>
+        }
+
+        @if (Model.ShowDuplicate && canRunDuplicateCheck)
+        {
+            <li>
+                <a class="dropdown-item"
+                   asp-controller="DuplicateCheck"
+                   asp-action="Check"
+                   asp-route-caseId="@Model.PvCaseId">
+                    Duplicate
+                </a>
+            </li>
+        }
+
+        @if (Model.ShowFollowUp)
+        {
+            <li>
+                <a class="dropdown-item"
+                   asp-controller="CaseFollowUp"
+                   asp-action="Index"
+                   asp-route-caseId="@Model.PvCaseId">
+                    Follow-up
+                </a>
+            </li>
+        }
+
+        @if (Model.ShowSubmission && canManageSubmission)
+        {
+            <li>
+                <a class="dropdown-item"
+                   asp-controller="RegulatorySubmission"
+                   asp-action="Index"
+                   asp-route-caseId="@Model.PvCaseId">
+                    Submission
+                </a>
+            </li>
+        }
+
+        @if (Model.ShowAssign && canAssignCase)
+        {
+            <li>
+                <a class="dropdown-item"
+                   asp-controller="CaseAssignment"
+                   asp-action="Assign"
+                   asp-route-caseId="@Model.PvCaseId">
+                    Assign
+                </a>
+            </li>
+        }
+
+        @if (Model.ShowClosure && canCloseCase)
+        {
+            <li>
+                <a class="dropdown-item"
+                   asp-controller="CaseClosure"
+                   asp-action="Validate"
+                   asp-route-caseId="@Model.PvCaseId">
+                    Closure
+                </a>
+            </li>
+        }
+    </ul>
+</div>

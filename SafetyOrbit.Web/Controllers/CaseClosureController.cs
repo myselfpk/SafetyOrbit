@@ -1,0 +1,25 @@
+﻿using SafetyOrbit.Domain.Identity;
+using SafetyOrbit.Web.Services.CaseClosure;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace SafetyOrbit.Web.Controllers;
+
+[Authorize(Policy = AuthorizationPolicies.AdminOrPvManagerOrMedicalReviewer)]
+public class CaseClosureController : Controller
+{
+    private readonly ICaseClosureValidationService _closureValidationService;
+
+    public CaseClosureController(ICaseClosureValidationService closureValidationService)
+    {
+        _closureValidationService = closureValidationService;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Validate(long caseId)
+    {
+        var model = await _closureValidationService.ValidateCaseForClosureAsync(caseId);
+
+        return View(model);
+    }
+}

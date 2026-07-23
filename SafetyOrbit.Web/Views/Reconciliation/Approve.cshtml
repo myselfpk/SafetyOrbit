@@ -1,0 +1,2 @@
+@model SafetyOrbit.Web.Models.Reconciliation.ReconciliationApproveViewModel
+<h3>Approve @Model.BatchNo</h3><form method="post" class="card card-body"><input asp-for="Id" type="hidden"/><input asp-for="BatchNo" type="hidden"/><div asp-validation-summary="ModelOnly" class="text-danger"></div><label asp-for="ApprovalMeaning"></label><input asp-for="ApprovalMeaning" readonly class="form-control mb-3"/><label asp-for="Password">Current password</label><input asp-for="Password" class="form-control mb-3"/><button class="btn btn-success">Electronically Sign & Approve</button></form>

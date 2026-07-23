@@ -1,0 +1,11 @@
+@model SafetyOrbit.Web.Models.E2B.E2BImportViewModel
+@{ ViewData["Title"] = "Import E2B"; }
+<h3>Import E2B XML / ACK</h3>
+<div class="alert alert-info">XML is securely parsed with DTD and external entity resolution disabled. Maximum size: 5 MB.</div>
+<form asp-action="Import" method="post" enctype="multipart/form-data" class="card card-body shadow-sm">
+@Html.AntiForgeryToken()
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3"><label asp-for="XmlFile" class="form-label">XML file</label><input asp-for="XmlFile" type="file" accept=".xml,application/xml,text/xml" class="form-control" /><span asp-validation-for="XmlFile" class="text-danger"></span></div>
+<div><button class="btn btn-primary" type="submit">Validate and Import</button> <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

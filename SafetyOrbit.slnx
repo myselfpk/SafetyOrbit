@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="SafetyOrbit.Domain/SafetyOrbit.Domain.csproj" />
+  <Project Path="SafetyOrbit.Infrastructure/SafetyOrbit.Infrastructure.csproj" />
+  <Project Path="SafetyOrbit.Web/SafetyOrbit.Web.csproj" />
+  <Project Path="SafetyOrbit.Tests/SafetyOrbit.Tests.csproj" />
+</Solution>
